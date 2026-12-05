@@ -10,7 +10,7 @@ require (
 	github.com/go-acme/lego/v5 v5.6.0
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/net v0.62.0
-	golang.org/x/sys v0.49.0
+	golang.org/x/sys v0.50.0
 )
 
 require (
