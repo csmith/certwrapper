@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Dependency updates, fixing GO-2026-6974 and GO-2026-6278
+- Update golang.org/x/net to 0.64.0 (GO-2026-7051)
 
 ## 4.4.0 - 2026-11-08
 
