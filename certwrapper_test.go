@@ -60,10 +60,30 @@ func TestEnsureCertificate(t *testing.T) {
 		expectedErr  error
 		expectedRuns int
 	}{
-		{"not needed", fakeRenewer{needs: false, valid: true}, nil, 0},
-		{"obtained", fakeRenewer{needs: true}, nil, 1},
-		{"failed with a valid certificate", fakeRenewer{needs: true, valid: true, obtainErr: failure}, nil, 1},
-		{"failed without a valid certificate", fakeRenewer{needs: true, obtainErr: failure}, failure, 1},
+		{
+			"not needed",
+			fakeRenewer{needs: false, valid: true},
+			nil,
+			0,
+		},
+		{
+			"obtained",
+			fakeRenewer{needs: true},
+			nil,
+			1,
+		},
+		{
+			"failed with a valid certificate",
+			fakeRenewer{needs: true, valid: true, obtainErr: failure},
+			nil,
+			1,
+		},
+		{
+			"failed without a valid certificate",
+			fakeRenewer{needs: true, obtainErr: failure},
+			failure,
+			1,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(
@@ -84,9 +104,24 @@ func TestCheckCertificate(t *testing.T) {
 		expectedRuns    int
 		expectedReloads int
 	}{
-		{"not needed", fakeRenewer{needs: false}, 0, 0},
-		{"renewed", fakeRenewer{needs: true}, 1, 1},
-		{"failed", fakeRenewer{needs: true, obtainErr: errors.New("acme failure")}, 1, 0},
+		{
+			"not needed",
+			fakeRenewer{needs: false},
+			0,
+			0,
+		},
+		{
+			"renewed",
+			fakeRenewer{needs: true},
+			1,
+			1,
+		},
+		{
+			"failed",
+			fakeRenewer{needs: true, obtainErr: errors.New("acme failure")},
+			1,
+			0,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(
@@ -151,7 +186,13 @@ func TestChildEnv(t *testing.T) {
 			"HOME=/root",
 			"VALUE_WITH_EQUALS=a=b",
 		},
-		[]string{"CF_DNS_API_TOKEN", " CLOUDFLARE_* ", "", "HOM", "CERTWRAPPER_*"},
+		[]string{
+			"CF_DNS_API_TOKEN",
+			" CLOUDFLARE_* ",
+			"",
+			"HOM",
+			"CERTWRAPPER_*",
+		},
 	)
 
 	assert.Equal(t, []string{"PATH=/usr/bin", "HOME=/root", "VALUE_WITH_EQUALS=a=b"}, env)

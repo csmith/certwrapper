@@ -97,13 +97,48 @@ func TestNeedsCertificate(t *testing.T) {
 		key      []byte
 		expected bool
 	}{
-		{"more than a third of its lifetime left", longLivedCert, longLivedKey, false},
-		{"less than a third of its lifetime left", expiringCert, expiringKey, true},
-		{"newly issued short-lived certificate", freshShortCert, freshShortKey, false},
-		{"short-lived certificate near expiry", expiringShortCert, expiringShortKey, true},
-		{"key doesn't match certificate", longLivedCert, otherKey, true},
-		{"truncated key", longLivedCert, longLivedKey[:10], true},
-		{"empty certificate", []byte{}, longLivedKey, true},
+		{
+			"more than a third of its lifetime left",
+			longLivedCert,
+			longLivedKey,
+			false,
+		},
+		{
+			"less than a third of its lifetime left",
+			expiringCert,
+			expiringKey,
+			true,
+		},
+		{
+			"newly issued short-lived certificate",
+			freshShortCert,
+			freshShortKey,
+			false,
+		},
+		{
+			"short-lived certificate near expiry",
+			expiringShortCert,
+			expiringShortKey,
+			true,
+		},
+		{
+			"key doesn't match certificate",
+			longLivedCert,
+			otherKey,
+			true,
+		},
+		{
+			"truncated key",
+			longLivedCert,
+			longLivedKey[:10],
+			true,
+		},
+		{
+			"empty certificate",
+			[]byte{},
+			longLivedKey,
+			true,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(
@@ -140,27 +175,72 @@ func TestNeedsCertificate_domainChanges(t *testing.T) {
 			[]string{"b.example.com", "a.example.com"},
 			false,
 		},
-		{"different case", []string{"example.com"}, []string{"Example.COM"}, false},
-		{"duplicate configured domain", []string{"example.com"}, []string{"example.com", "example.com"}, false},
+		{
+			"different case",
+			[]string{"example.com"},
+			[]string{"Example.COM"},
+			false,
+		},
+		{
+			"duplicate configured domain",
+			[]string{"example.com"},
+			[]string{"example.com", "example.com"},
+			false,
+		},
 		{
 			"matching wildcard",
 			[]string{"example.com", "*.example.com"},
 			[]string{"*.example.com", "example.com"},
 			false,
 		},
-		{"unicode domain against punycode", []string{"xn--bcher-kva.example"}, []string{"bücher.example"}, false},
+		{
+			"unicode domain against punycode",
+			[]string{"xn--bcher-kva.example"},
+			[]string{"bücher.example"},
+			false,
+		},
 		{
 			"mixed case unicode domain against punycode",
 			[]string{"xn--bcher-kva.example"},
 			[]string{"Bücher.Example"},
 			false,
 		},
-		{"unicode wildcard against punycode", []string{"*.xn--bcher-kva.example"}, []string{"*.bücher.example"}, false},
-		{"different unicode domain", []string{"xn--bcher-kva.example"}, []string{"bucher.example"}, true},
-		{"domain added", []string{"example.com"}, []string{"example.com", "www.example.com"}, true},
-		{"domain removed", []string{"example.com", "www.example.com"}, []string{"example.com"}, true},
-		{"domain replaced", []string{"example.com"}, []string{"example.org"}, true},
-		{"wildcard replaced by its base domain", []string{"*.example.com"}, []string{"example.com"}, true},
+		{
+			"unicode wildcard against punycode",
+			[]string{"*.xn--bcher-kva.example"},
+			[]string{"*.bücher.example"},
+			false,
+		},
+		{
+			"different unicode domain",
+			[]string{"xn--bcher-kva.example"},
+			[]string{"bucher.example"},
+			true,
+		},
+		{
+			"domain added",
+			[]string{"example.com"},
+			[]string{"example.com", "www.example.com"},
+			true,
+		},
+		{
+			"domain removed",
+			[]string{"example.com", "www.example.com"},
+			[]string{"example.com"},
+			true,
+		},
+		{
+			"domain replaced",
+			[]string{"example.com"},
+			[]string{"example.org"},
+			true,
+		},
+		{
+			"wildcard replaced by its base domain",
+			[]string{"*.example.com"},
+			[]string{"example.com"},
+			true,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(
